@@ -114,6 +114,23 @@ tasks.register('cliJar', Jar) {
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
 }
 
+// `java -jar build/libs/musicmind-eval.jar --eval-session`: the Stage 3 KUMA evaluation entry point.
+// Same contents as cliJar (no JavaFX; the evaluation never opens a window), with the evaluation Main-Class.
+tasks.register('evalJar', Jar) {
+    group = 'build'
+    description = 'Builds build/libs/musicmind-eval.jar, the KUMA evaluation entry point (--eval-session).'
+    archiveFileName = 'musicmind-eval.jar'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'com.musicmind.eval.EvalSessionApp'
+    }
+    from(sourceSets.main.output)
+    from({
+        configurations.runtimeClasspath.filter { !it.name.startsWith('javafx') }.collect { it.isDirectory() ? it : zipTree(it) }
+    })
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class'
+}
+
 tasks.named('assemble') {
-    dependsOn tasks.named('cliJar')
+    dependsOn tasks.named('cliJar'), tasks.named('evalJar')
 }

@@ -692,6 +692,15 @@ public final class Config {
         return integer("gui.trendGenresShown");
     }
 
+    /**
+     * Characters of one answer the Stage 3 evaluation entry point sends to the KUMA runner. The runner
+     * drops any stdout line over 1 MiB with a message that blames the session rather than the length, so
+     * a longer answer is cut and says so.
+     */
+    public int evalMaxAnswerChars() {
+        return integer("eval.maxAnswerChars");
+    }
+
     /** Wording template or phrase from {@code musicmind.properties}; keys are {@code text.*}. */
     public String wording(String key) {
         return text("text." + key);
