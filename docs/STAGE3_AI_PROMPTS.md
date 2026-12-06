@@ -1,16 +1,22 @@
-# Stage 3 — Codex prompts for report Section 2
+# Stage 3 — AI collaboration prompts for report Section 2
 
 Section 2 of `stage3-report` needs representative prompt and response excerpts from three activities —
 reading the repository, integrating or deploying the agent, and verifying the result — and, for each one,
 how the work was reviewed, what was accepted or changed, and how the outcome was verified.
 
-Run these in the repository root with the branch that holds the Stage 3 work checked out:
+**Which assistant.** The Stage 3 instructions use Codex only as the example. David Dai confirmed by email
+on 6 Dec 2026 that Claude is acceptable: "You could just use Claude. That codex was just example to
+illustrate how to do so." So these prompts are written for whichever coding assistant you use; run them in
+Claude Code unless you have a reason to use another. Say in Section 2 which assistant produced each
+excerpt.
+
+Run them in the repository root with the branch that holds the Stage 3 work checked out:
 
 ```
 git checkout stage3-eval-entry-point
 ```
 
-Before the first prompt, tell Codex the one rule that protects the keys:
+Before the first prompt, state the one rule that protects the keys:
 
 ```
 Never open, read, print or quote .env, .env.*, .spotify-tokens.json, or any file holding a key or token.
@@ -20,17 +26,17 @@ only that. Do not put any key, token or password in a command, a file, a commit 
 
 ## How to capture an excerpt
 
-Save each session as you go: `docs/stage3-codex/01-read.md`, `02-integrate.md`, `03-verify.md`,
+Save each session as you go: `docs/stage3-ai/01-read.md`, `02-integrate.md`, `03-verify.md`,
 `04-profile.md`. Keep the prompt verbatim and the part of the answer the report quotes; a page of
 reasoning is not an excerpt. Then write, in your own words, two or three sentences per activity: what you
 checked, what you accepted or changed, and what you ran to confirm it. Read every saved file once more
-before committing it — Codex echoes file contents, and an echoed `.env` line is a leaked key.
+before committing it — an assistant echoes file contents, and an echoed `.env` line is a leaked key.
 
 ---
 
 ## 1. Read the repository
 
-The instructions ask for Codex's own explanation of the project before it changes anything, and for that
+The instructions ask for the assistant's own explanation of the project before it changes anything, and for that
 explanation to be reviewed. This prompt is deliberately read-only.
 
 ```
@@ -59,7 +65,7 @@ evidence of review than a clean answer.
 ## 2. Integrate and deploy
 
 The integration already exists on this branch, so the honest task is to review it against the course
-template rather than to write it again. Give Codex the extracted `KUMA-Java/course-demo` directory as
+template rather than to write it again. Give it the extracted `KUMA-Java/course-demo` directory as
 well, so it can compare.
 
 ```
@@ -85,7 +91,7 @@ what each one fixes before you change anything.
 failure, not on whether it looks tidier. Two decisions on this branch are deliberate and it may argue
 with them: `telemetry_export_ok` is `false` because the model client is a hand-written `java.net.http`
 client with no automatic instrumentation, and the agent takes command-style input rather than free prose.
-Both are declared in `kuma/requirement.md`. If you keep them, say so in the report and say why; if Codex
+Both are declared in `kuma/requirement.md`. If you keep them, say so in the report and say why; if it
 convinces you otherwise, record what changed your mind.
 
 Then have it do the deployment steps with you:
@@ -133,6 +139,6 @@ Pay attention to the initial state the evaluation container starts in: no Spotif
 PostgreSQL server, and a model key only if one is passed in.
 ```
 
-**What to review.** Fix the profile where Codex is right, and record the corrections: an inaccurate
+**What to review.** Fix the profile where the assistant is right, and record the corrections: an inaccurate
 profile is the single most expensive mistake available here, because every Case generated from it costs
 credits.

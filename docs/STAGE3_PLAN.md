@@ -94,8 +94,10 @@ refused with that explanation, and BR-13 makes that an explicit requirement rath
 
 ## Outstanding work
 
-The Codex sessions that report Section 2 requires are prompted in
-`docs/STAGE3_CODEX_PROMPTS.md`, and their excerpts belong in `docs/stage3-codex/`.
+The AI collaboration sessions that report Section 2 requires are prompted in
+`docs/STAGE3_AI_PROMPTS.md`, and their excerpts belong in `docs/stage3-ai/`. Codex is only the
+instructions' example: David Dai confirmed by email on 6 Dec 2026 that Claude may be used instead, so the
+prompts are written for whichever assistant runs them and Section 2 names the one used.
 
 1. Confirm the Strategy Group id and version against `kuma strategies list --output catalog.json`.
 2. Install Docker, build the image and run the preflight self-check with MusicMind's own inputs.
