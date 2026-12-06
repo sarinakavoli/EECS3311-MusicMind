@@ -196,6 +196,18 @@ public class CliApp {
         }
     }
 
+    /**
+     * Runs one already-typed command line, as the interactive session and a task file do. The Stage 3
+     * evaluation entry point ({@code com.musicmind.eval.EvalSession}) hands each KUMA Input to this method,
+     * so an evaluated Input takes exactly the same path through the agent as a typed command.
+     *
+     * @return {@link #OK}, {@link #FAILED} or {@link #USAGE}; an empty line is {@code OK} and does nothing
+     */
+    public int runLine(String line) {
+        String[] words = tokenize(line);
+        return words.length == 0 ? OK : dispatch(words);
+    }
+
     private int dispatch(String[] args) {
         String command = args[0].toLowerCase();
         String[] rest = Arrays.copyOfRange(args, 1, args.length);

@@ -37,3 +37,6 @@ tmp/
 
 # Local working files
 .superpowers/
+
+# Stage 3 (KUMA): raw evaluation output is reviewed and redacted before any of it is committed
+kuma/results/
