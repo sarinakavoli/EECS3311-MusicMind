@@ -19,7 +19,8 @@ import java.util.function.Supplier;
  * line per Input on stdin — {@code {"id":"1","input":"<question>","otlp":{...}}} — then reads one JSON
  * line per answer on stdout with the matching {@code id}. stdout carries nothing but those lines; every
  * diagnostic goes to stderr. End of file ends the Case: the session is closed and the process exits 0.
- * A failure of the agent's own machinery exits nonzero, as the protocol requires.
+ * A failure that stops the session exits nonzero, as the protocol requires; a failure inside the agent on
+ * one Input is answered as that Input's result and does not end the Case.
  *
  * <p>{@code telemetry_export_ok} reports the real export outcome, which is {@code false} here:
  * MusicMind's {@code OpenAiProvider} calls the provider over a hand-written {@code java.net.http}
@@ -70,6 +71,8 @@ public final class EvalSessionApp {
                 String id = text(request, "id");
                 String input = text(request, "input");
                 String answer = session.answer(input);
+                // The answer carries the failure; the cause belongs on the diagnostic stream.
+                session.lastFailure().ifPresent(cause -> note(diagnostics, "Input " + id + " failed: " + cause));
                 JsonObject response = new JsonObject();
                 response.addProperty("id", id);
                 response.addProperty("output", answer);

@@ -140,6 +140,43 @@ class EvalSessionAppTest {
         assertTrue(r.err().contains("missing input"), r.err());
     }
 
+    /** A session whose controller cannot be built: any Input needing one fails inside the agent. */
+    private EvalSession brokenSession() {
+        Function<Boolean, AppController> broken = useLlm -> {
+            throw new IllegalStateException("no controller in this test");
+        };
+        return new EvalSession(broken, config);
+    }
+
+    @Test
+    void anInputThatFailsInsideTheAgentIsAnsweredAndTheCaseGoesOn() {
+        StringWriter out = new StringWriter();
+        StringBuilder err = new StringBuilder();
+        // "profile" needs the controller and so fails; "help" does not.
+        String stdin = request("1", "profile") + request("2", "help");
+
+        int status = EvalSessionApp.run(new StringReader(stdin), out, err, this::brokenSession);
+
+        assertEquals(0, status, "one failing Input must not end the Case");
+        List<JsonObject> lines = responses(out.toString());
+        assertEquals(2, lines.size(), out.toString());
+        assertEquals(List.of("1", "2"), lines.stream().map(o -> o.get("id").getAsString()).toList());
+        assertTrue(lines.get(0).get("output").getAsString().contains("could not complete"),
+                lines.get(0).toString());
+        assertTrue(lines.get(1).get("output").getAsString().contains("profile"), lines.get(1).toString());
+        assertTrue(err.toString().contains("Input 1 failed"), err.toString());
+    }
+
+    @Test
+    void aFailureCauseIsNotPutOnStdout() {
+        StringWriter out = new StringWriter();
+        StringBuilder err = new StringBuilder();
+        EvalSessionApp.run(new StringReader(request("1", "profile")), out, err, this::brokenSession);
+        Result r = new Result(0, out.toString(), err.toString());
+
+        assertFalse(r.out().contains("Input 1 failed"), r.out());
+    }
+
     @Test
     void theModeFlagIsTheOneTheRunnerUses() {
         assertEquals("--eval-session", EvalSessionApp.MODE);

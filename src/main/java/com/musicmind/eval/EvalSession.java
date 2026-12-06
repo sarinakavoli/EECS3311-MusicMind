@@ -9,6 +9,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -35,6 +36,7 @@ public final class EvalSession implements AutoCloseable {
     private final PrintStream sink;
     private final CliApp app;
     private int lastStatus = CliApp.OK;
+    private String lastFailure;
 
     /** A session on the real agent: the controller is built on the first Input that needs it. */
     public static EvalSession create() {
@@ -56,18 +58,47 @@ public final class EvalSession implements AutoCloseable {
     /**
      * Runs one Input through the session and returns the agent's actual answer, failure messages included:
      * what the agent said is what the evaluation judges, so nothing here is rewritten or hidden.
+     *
+     * <p>A failure inside the agent is answered, not thrown. The command paths guard their own work, but a
+     * few reach the controller outside that guard (signing in builds it), so an unexpected
+     * {@link RuntimeException} can still arrive here. Letting it out would end the Case and leave every
+     * later Input of a generated Case unanswered; instead the Input is reported as failed, together with
+     * whatever the agent printed before it failed, and the session stays usable for the next Input. An
+     * {@link Error} is not caught: that is not a failure the session can carry on from.
      */
     public String answer(String input) {
         captured.reset();
-        lastStatus = app.runLine(input == null ? "" : input);
-        sink.flush();
-        String text = captured.toString(StandardCharsets.UTF_8).strip();
+        lastFailure = null;
+        String text;
+        try {
+            lastStatus = app.runLine(input == null ? "" : input);
+            text = printed();
+        } catch (RuntimeException failure) {
+            lastStatus = CliApp.FAILED;
+            lastFailure = failure.getClass().getName()
+                    + (failure.getMessage() == null ? "" : ": " + failure.getMessage());
+            String reported = String.format(config.wording("evalInputFailed"),
+                    failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage());
+            String partial = printed();
+            text = partial.isEmpty() ? reported : partial + System.lineSeparator() + reported;
+        }
         return text.isEmpty() ? config.wording("evalNoOutput") : text;
+    }
+
+    /** What the agent has printed since the Input started. */
+    private String printed() {
+        sink.flush();
+        return captured.toString(StandardCharsets.UTF_8).strip();
     }
 
     /** The exit status of the last Input: {@link CliApp#OK}, {@code FAILED} or {@code USAGE}. */
     public int lastStatus() {
         return lastStatus;
+    }
+
+    /** The failure the last Input raised, for the diagnostic stream; empty when it did not raise one. */
+    public Optional<String> lastFailure() {
+        return Optional.ofNullable(lastFailure);
     }
 
     @Override

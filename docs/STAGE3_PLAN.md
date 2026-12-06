@@ -14,7 +14,7 @@ Changes are recorded the same way as in Stage 2: **Original -> Change -> Reason 
 
 - The evaluation entry point exists and is tested: `java -jar my-agent.jar --eval-session` speaks the
   course's JSON-line protocol over one MusicMind session per Case. `./gradlew build` passes with
-  1082 tests (1066 from Stage 2 plus 16 for the entry point) and needs no keys or database server.
+  1085 tests (1066 from Stage 2 plus 19 for the entry point) and needs no keys or database server.
 - `kuma/` holds the course-supplied runners unchanged, MusicMind's own `requirement.md`, and a README.
   The fourteen behavioural requirements the Case analyses refer to are in
   `docs/STAGE3_BEHAVIOURAL_REQUIREMENTS.md`.
@@ -50,8 +50,11 @@ command, so what KUMA judges is the shipped agent and not an evaluation-only rei
 session and the task-file mode already ran. Two boundaries are specific to evaluation: the agent's
 output is captured into the answer string so it never mixes with the protocol's stdout, and the agent's
 interactive prompts (the F11 negotiation, the restore confirmation) read from a stream already at end of
-file, so they cancel instead of consuming the protocol's stdin. Sixteen tests cover the protocol and the
-session; `text.evalNoOutput` carries the one new user-visible sentence.
+file, so they cancel instead of consuming the protocol's stdin. A failure inside the agent on one Input is
+answered as that Input's result, with whatever the agent printed before it failed and the cause on stderr,
+so one bad Input cannot end a generated Case and leave the rest of it unanswered (BR-03); an `Error` is
+still allowed to end the session. Nineteen tests cover the protocol and the session;
+`text.evalNoOutput` and `text.evalInputFailed` carry the two new user-visible sentences.
 
 ## 2. Telemetry capture is reported as missing
 

@@ -121,6 +121,34 @@ class EvalSessionTest extends PostgresTestBase {
     }
 
     @Test
+    void aFailureInsideTheAgentBecomesTheAnswerAndLeavesTheSessionUsable() {
+        AtomicInteger calls = new AtomicInteger();
+        AppController one = controller();
+        // The first Input to need a controller cannot get one; a later Input can.
+        Function<Boolean, AppController> flaky = useLlm -> {
+            if (calls.incrementAndGet() == 1) {
+                throw new IllegalStateException("the records are unavailable");
+            }
+            return one;
+        };
+
+        try (EvalSession session = new EvalSession(flaky, config)) {
+            String failed = session.answer("candidates list");
+
+            assertTrue(failed.contains("could not complete"), failed);
+            assertTrue(failed.contains("the records are unavailable"), failed);
+            assertEquals(CliApp.FAILED, session.lastStatus());
+            assertTrue(session.lastFailure().orElseThrow().contains("IllegalStateException"));
+
+            // The next Input is answered normally, and the failure is not reported again.
+            String next = session.answer("candidates list");
+            assertTrue(next.contains(config.wording("cliNoCandidates")), next);
+            assertEquals(CliApp.OK, session.lastStatus());
+            assertTrue(session.lastFailure().isEmpty());
+        }
+    }
+
+    @Test
     void anInputThatWouldPromptCancelsInsteadOfReadingTheProtocolStream() {
         try (EvalSession session = new EvalSession(useLlm -> controller(), config)) {
             // restore asks for a confirmation; with no console it must come back, not block or consume stdin.
