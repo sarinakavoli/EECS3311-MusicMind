@@ -92,6 +92,9 @@ refused with that explanation, and BR-13 makes that an explicit requirement rath
 
 ## Outstanding work
 
+The Codex sessions that report Section 2 requires are prompted in
+`docs/STAGE3_CODEX_PROMPTS.md`, and their excerpts belong in `docs/stage3-codex/`.
+
 1. Confirm the Strategy Group id and version against `kuma strategies list --output catalog.json`.
 2. Install Docker, build the image and run the preflight self-check with MusicMind's own inputs.
 3. Run ten official Cases, keeping each `run_<id>-case.json` and `run_<id>.json` pair.
