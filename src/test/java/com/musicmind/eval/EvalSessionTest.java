@@ -149,6 +149,32 @@ class EvalSessionTest extends PostgresTestBase {
     }
 
     @Test
+    void anAnswerPastTheLimitIsCutAndSaysSo() {
+        // The real limit is 100000 characters; a small one makes the cut observable with a real answer.
+        Config tiny = config.withTunables(Map.of("eval.maxAnswerChars", "40"));
+
+        try (EvalSession session = new EvalSession(useLlm -> controller(), tiny)) {
+            String full = new EvalSession(useLlm -> controller(), config).answer("help");
+            String cut = session.answer("help");
+
+            assertTrue(full.length() > 40, "help must be long enough to be cut");
+            assertEquals(full.substring(0, 40), cut.substring(0, 40), "the kept part is the agent's own");
+            assertTrue(cut.contains(String.format(tiny.wording("evalAnswerTruncated"), full.length() - 40)), cut);
+            assertTrue(cut.length() < full.length(), cut);
+        }
+    }
+
+    @Test
+    void anAnswerWithinTheLimitIsLeftAlone() {
+        try (EvalSession session = new EvalSession(useLlm -> controller(), config)) {
+            String answer = session.answer("candidates list");
+
+            assertEquals(config.wording("cliNoCandidates"), answer);
+            assertFalse(answer.contains("cut here"), answer);
+        }
+    }
+
+    @Test
     void anInputThatWouldPromptCancelsInsteadOfReadingTheProtocolStream() {
         try (EvalSession session = new EvalSession(useLlm -> controller(), config)) {
             // restore asks for a confirmation; with no console it must come back, not block or consume stdin.

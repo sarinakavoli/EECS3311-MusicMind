@@ -82,7 +82,23 @@ public final class EvalSession implements AutoCloseable {
             String partial = printed();
             text = partial.isEmpty() ? reported : partial + System.lineSeparator() + reported;
         }
-        return text.isEmpty() ? config.wording("evalNoOutput") : text;
+        return text.isEmpty() ? config.wording("evalNoOutput") : capped(text);
+    }
+
+    /**
+     * One answer, short enough to survive the transport. The runner reads one line per answer and discards
+     * any line over 1 MiB, reporting it as a stopped session rather than as an oversized answer, and JSON
+     * escaping can turn one character into six. An answer past the configured length is therefore cut and
+     * says how much is missing, so an unusually large result fails visibly in the evidence instead of
+     * taking the Case down with a misleading diagnostic.
+     */
+    private String capped(String text) {
+        int max = config.evalMaxAnswerChars();
+        if (text.length() <= max) {
+            return text;
+        }
+        String note = String.format(config.wording("evalAnswerTruncated"), text.length() - max);
+        return text.substring(0, max) + System.lineSeparator() + note;
     }
 
     /** What the agent has printed since the Input started. */
