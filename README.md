@@ -12,13 +12,74 @@ interface (JavaFX) and a command-line interface (CLI) that share one application
 - **Student ID:** 220816757
 - **Course:** EECS3311 (Software Design), Fall 2026
 
+## Stage 3 — build, preflight and evaluation
+
+The evaluated agent is `com.musicmind.eval.EvalSessionApp`, reached with
+`java -jar my-agent.jar --eval-session`: one MusicMind session per KUMA Case, one JSON line per Input on
+stdin, one answer line with the matching id on stdout, every diagnostic on stderr. Each Input goes
+through the real `CliApp` dispatcher, so an evaluated Input takes the same path as a typed command.
+
+**Automated tests** — no keys, no servers; Spotify is a local `HttpServer`, PostgreSQL is an embedded
+binary and the model is a mock:
+
+```bash
+./gradlew build          # compiles and runs all 1102 tests
+```
+
+**Build the evaluation JAR and check the protocol by hand:**
+
+```bash
+./gradlew evalJar
+cp build/libs/musicmind-eval.jar kuma/my-agent.jar
+printf '{"id":"1","input":"help","otlp":{}}\n' | java -jar kuma/my-agent.jar --eval-session
+```
+
+**Build the image** (Docker, or Colima providing a Docker-compatible daemon):
+
+```bash
+cd kuma && mkdir -p results
+docker build -t java-agent-eval:course .
+```
+
+**Preflight** — a local multi-step self-check, no KUMA key and no credits:
+
+```bash
+export PREFLIGHT_INPUTS='["help","candidates add 4iV5W9uYEdYUVa79Axb7Rh","candidates list"]'
+docker run --rm -e PREFLIGHT_INPUTS \
+  --mount "type=bind,source=$PWD/results,target=/results" \
+  java-agent-eval:course python preflight.py
+```
+
+**Official evaluation** — one Case per invocation, uses KUMA credits:
+
+```bash
+printf 'KUMA API key: '; IFS= read -rs KUMA_API_KEY; echo; export KUMA_API_KEY
+export KUMA_MAX_STEPS=3
+docker run --rm -e KUMA_API_KEY -e KUMA_MAX_STEPS \
+  --mount "type=bind,source=$PWD/results,target=/results" \
+  java-agent-eval:course
+```
+
+No key belongs in the JAR, the image, `requirement.md` or this repository; `kuma/results/` is
+git-ignored and the committed evidence is in `docs/stage3-evidence/`.
+
+| Stage 3 material | Where |
+|---|---|
+| Report | [`docs/report/stage3-report.pdf`](docs/report/stage3-report.pdf) |
+| Behavioural requirements BR-01…BR-14 | [`docs/STAGE3_BEHAVIOURAL_REQUIREMENTS.md`](docs/STAGE3_BEHAVIOURAL_REQUIREMENTS.md) |
+| Agent profile KUMA generates Cases from | [`kuma/requirement.md`](kuma/requirement.md) |
+| Case and Judge evidence, ten Cases plus two retests | [`docs/stage3-evidence/cases/`](docs/stage3-evidence/cases/) |
+| Strategy catalogue, preflight output, before/after replay | [`docs/stage3-evidence/`](docs/stage3-evidence/) |
+| Full run instructions | [`kuma/README.md`](kuma/README.md) |
+
+
 ## Status
 
 | Stage | Deliverable | Status |
 |-------|-------------|--------|
 | Stage 1 | Design report (`docs/`) | Done |
 | Stage 2 | Implementation | All 12 features implemented; GUI redesign merged (PR #4); report with GUI and CLI screenshots for every feature (`docs/report/stage2-report.pdf`); demonstration videos below |
-| Stage 3 | Verification and testing | Not started |
+| Stage 3 | AI human collaborative testing and agent validation | Done; KUMA evaluation entry point (`--eval-session`), ten official Cases plus two retests, 1102 automated tests, report with evidence (`docs/report/stage3-report.pdf`) |
 
 This is one repository used across all three stages.
 

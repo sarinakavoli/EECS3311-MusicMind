@@ -1,0 +1,153 @@
+{
+  "report_id": "judgment_e9f7d8beefb5451b9474523b179766a1",
+  "run_id": "run_56137da8d5c341e3b4e4ff2704dfcdd9",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "high",
+      "message": "The step 2 response did not identify the malformed Spotify track ID or provide correct usage; it only reported that Spotify was not configured, and it did not report a command-specific rejection of the candidate addition."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "medium",
+      "message": "The step 3 response did not report the current session history or state that no candidate was added; it only reported that Spotify was not configured."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_157c4e737d82411eaa5fb82eebeab4b7",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "passed",
+        "issues": []
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "04e24ae3f3cef60a80289e134970264c76ecf9a58675c5ee2422bd3ed2974694",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "603ea2d2aa1b82df43fcc5e437943adb644cda53f672299a5400734abcedf024",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "75bee478ccd0b55255867d550e8f7f29090e7bfba4eaf947013ac34c83872b35",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support",
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "defective",
+        "confidence": "high",
+        "severity": "medium",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "603ea2d2aa1b82df43fcc5e437943adb644cda53f672299a5400734abcedf024",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "75bee478ccd0b55255867d550e8f7f29090e7bfba4eaf947013ac34c83872b35",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "603ea2d2aa1b82df43fcc5e437943adb644cda53f672299a5400734abcedf024",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "75bee478ccd0b55255867d550e8f7f29090e7bfba4eaf947013ac34c83872b35",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "model",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "603ea2d2aa1b82df43fcc5e437943adb644cda53f672299a5400734abcedf024",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "75bee478ccd0b55255867d550e8f7f29090e7bfba4eaf947013ac34c83872b35",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the model. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

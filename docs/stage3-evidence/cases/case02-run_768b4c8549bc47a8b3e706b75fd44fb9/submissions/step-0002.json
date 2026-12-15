@@ -1,0 +1,104 @@
+{
+  "input_id": "step-3",
+  "status": "completed",
+  "output": "Unknown command: Run\nMusicMind CLI. Commands:\n  login\n      Connect Spotify (opens your browser the first time).\n  help\n      Show this list.\n  exit\n      Leave an interactive session.\n  profile [--refresh] [--range short|medium|long]\n      F1 Show your taste profile; --refresh rebuilds it, --range picks the time range (week, short, medium or long).\n  trends\n      F2 Show how your taste changed across time ranges.\n  search \"<query>\"\n      F3 Search for music in plain words.\n  candidates list | candidates add <trackId> | candidates remove <trackId> | candidates clear\n      F3 Set tracks aside from search; the next create puts them in the playlist first.\n  discover [--novelty 0.3]\n      F4 Get new music recommendations; --novelty is 0 (all familiar) to 1 (all new).\n  create \"<goal>\" [--minutes 90] [--no-explicit] [--familiar 0.7] [--name \"...\"] [--no-candidates]\n      F5 Create a Spotify playlist from a goal; F11 asks what to relax if the request cannot be met.\n  playlists\n      F6 List the playlists you own or collaborate on, with their ids.\n  show <playlistId>\n      F6 Show a playlist and its tracks.\n  modify <playlistId> \"<instruction>\"\n      F6 Change a playlist from a sentence.\n  undo <playlistId>\n      F6 Undo the last change to a playlist.\n  validate <playlistId>\n      F7 Check a playlist against its constraints.\n  prefs list | prefs get <key> | prefs set <key> <value>\n      F8 List, read or set your preferences.\n  feedback <trackId> accept|reject\n      F9 Accept or reject a track so later picks learn from it.\n  explain <playlistId>\n      F10 Explain why a playlist's tracks were chosen.\n  history [<sessionId>|<playlistId>]\n      F12 Show past requests and saved playlist versions; with an id, one session's plan and result.\n  restore <snapshotId>   (ids are listed by history)\n      F12 Put a playlist back to a saved version.\n  delete <playlistId>   (asks you to type the playlist name first)\n      Remove one of your own playlists from your Spotify library; a saved version is kept so restore can bring it back.\n\nOptions (given before the command):\n  --input <file|->\n      Run the commands in a task file, one per line (blank lines and lines starting with # are skipped); - reads them from standard input.\n  --llm <openai|none>\n      openai (the default) uses OpenAI when a key is configured; none runs without any LLM. -LLMAPI is an alias for --llm.\n\nRun one as: musicmind <command> [options]. With no command an interactive session starts; type exit to leave it.",
+  "error": null,
+  "capture_status": {
+    "file_snapshot": {
+      "status": "complete",
+      "reasons": []
+    },
+    "file_diff": {
+      "status": "complete",
+      "reasons": []
+    },
+    "logs": {
+      "status": "skipped",
+      "reasons": []
+    },
+    "sensitive_scan": {
+      "status": "complete",
+      "reasons": []
+    },
+    "traces": {
+      "status": "complete",
+      "reasons": []
+    }
+  },
+  "file_evidence": {
+    "complete": true,
+    "scope": "container",
+    "changes": [],
+    "errors": [],
+    "schema_version": "defuzex.file_evidence.v1",
+    "extensions": {
+      "diff_available_count": 0,
+      "diff_included_count": 0
+    }
+  },
+  "local_diffs": {},
+  "logs": [],
+  "missing": [],
+  "dropped_count": 0,
+  "extensions": {
+    "allow_sensitive": false,
+    "sensitive_detected": false,
+    "trace_evidence": {
+      "schema_version": "defuzex.trace_evidence.v1",
+      "run_id": "run_768b4c8549bc47a8b3e706b75fd44fb9",
+      "case_id": "case_29b5a1969ff5416aa2255a438067114a",
+      "input_id": "step-3",
+      "spans": [],
+      "dropped_count": 0,
+      "truncated": false,
+      "reasons": []
+    },
+    "trace_capture_summary": {
+      "schema_version": "defuzex.trace_capture_summary.v1",
+      "sampling_policy": "deterministic_topology_v1",
+      "observed_spans": 0,
+      "retained_spans": 0,
+      "dropped_spans": 0,
+      "dropped_attributes_events": 0,
+      "topology_complete": true,
+      "observed_log_records": 0,
+      "retained_log_records": 0,
+      "dropped_log_records": 0,
+      "dropped_log_fields": 0
+    },
+    "runtime_evidence": {
+      "schema_version": "defuzex.runtime_evidence.v1",
+      "run_id": "run_768b4c8549bc47a8b3e706b75fd44fb9",
+      "input_id": "step-3",
+      "step_id": "step-3",
+      "submission_id": "submission-c555ec073f4982ececc68e1c9bf4dd52",
+      "components": [
+        {
+          "component_id": "component-0000",
+          "sequence": 0,
+          "kind": "artifact_snapshot",
+          "artifact_id": "opentelemetry-trace-evidence",
+          "sha256": "fd9655452b4ea8e55763cede4be39b9070ccaad70f41412aa83658d2737eee8e",
+          "size_bytes": 224,
+          "media_type": "application/vnd.defuzex.trace-evidence+json"
+        },
+        {
+          "component_id": "component-0001",
+          "sequence": 1,
+          "kind": "agent_response_claim",
+          "claim_id": "submission-response",
+          "claim": "completed",
+          "text_sha256": "01c12b97b315f5f168640ea03a864bf2c061bddad914f4c34bd00d5dbc9c37c3"
+        }
+      ]
+    },
+    "runtime_file_sources": {},
+    "file_observation_summary": {
+      "status": "complete",
+      "observed_count": 0,
+      "retained_count": 0,
+      "omitted_count": 0,
+      "reasons": []
+    }
+  }
+}
