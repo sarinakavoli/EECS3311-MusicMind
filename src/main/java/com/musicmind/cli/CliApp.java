@@ -208,6 +208,19 @@ public class CliApp {
         return words.length == 0 ? OK : dispatch(words);
     }
 
+    /**
+     * Whether this session has already built its controller. The Stage 3 entry point asks before reading
+     * the environment, so that a question about Spotify never builds a controller the Input did not need.
+     */
+    public boolean hasController() {
+        return controller != null;
+    }
+
+    /** Whether Spotify credentials are present. Only meaningful once {@link #hasController()} is true. */
+    public boolean spotifyConfigured() {
+        return controller != null && controller.isSpotifyConfigured();
+    }
+
     private int dispatch(String[] args) {
         String command = args[0].toLowerCase();
         String[] rest = Arrays.copyOfRange(args, 1, args.length);

@@ -701,6 +701,15 @@ public final class Config {
         return integer("eval.maxAnswerChars");
     }
 
+    /**
+     * The documented commands the Stage 3 entry point will recognise inside a request written as prose.
+     * The list is the dispatcher's own commands; it is configuration so a command added later can be
+     * recognised without touching the extractor.
+     */
+    public List<String> evalCommands() {
+        return Arrays.stream(text("eval.commands").split(",")).map(String::trim).filter(c -> !c.isEmpty()).toList();
+    }
+
     /** Wording template or phrase from {@code musicmind.properties}; keys are {@code text.*}. */
     public String wording(String key) {
         return text("text." + key);
