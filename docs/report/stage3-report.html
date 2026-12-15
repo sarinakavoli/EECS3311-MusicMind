@@ -146,53 +146,108 @@ such rather than re-presented as a pass.</div>
 <h2>2. AI collaboration (Claude Code, in place of Codex)</h2>
 
 <p>All three activities the instructions require — reading the repository, integrating and deploying the
-agent, and verifying the result — were carried out with Claude Code in the project repository. The
-prompts used are committed as <code>docs/STAGE3_AI_PROMPTS.md</code> so the collaboration is reproducible,
-and the saved excerpts are in <code>docs/stage3-ai/</code>. Keys were protected by a standing rule given
-before the first prompt: never open, read or quote <code>.env</code>, <code>.env.*</code> or
-<code>.spotify-tokens.json</code>, and never put a key in a command, a file or an answer.</p>
+agent, and verifying the result — were carried out with Claude Code inside this repository, on 6 and 15
+December 2026. The prompts are committed as <code>docs/STAGE3_AI_PROMPTS.md</code> so the work is
+reproducible, and saved excerpts are in <code>docs/stage3-ai/</code>. Before the first prompt I set the
+rule that protected the keys: never open, read or quote <code>.env</code>, <code>.env.*</code> or
+<code>.spotify-tokens.json</code>, and never put a key in a command, a file or an answer. That rule held
+throughout: the KUMA key existed only as an environment variable in one terminal, was never written to
+a file, and the assistant confirmed it could not see it.</p>
 
 <h3>2.1 Reading the repository</h3>
-<p><em>Prompt (excerpt).</em></p>
-<pre><code><span class="ph">PASTE THE VERBATIM PROMPT AND THE PART OF THE ANSWER YOU RELIED ON</span></code></pre>
-<p><em>How I reviewed it.</em> <span class="ph">Which file and line citations you checked, and what the
-assistant got right or wrong.</span></p>
+<p>The first activity was read-only by design: the assistant had to explain the project back to me before
+changing anything. It was asked to identify, with a file and line for each claim, the real agent entry
+point, where session state lives, how the model is configured and what a prompt may not contain, the
+build command that produces a runnable JAR, and everything that needs a network, a key or a database at
+runtime.</p>
+<p><strong>What it reported.</strong> <code>CliApp</code> as the entry point with <code>AppController</code>
+as the decision-maker; <code>AgentSession</code>, the <code>memory</code> repositories and the candidate
+pool as the session state; <code>OpenAiProvider</code> behind the <code>LLMProvider</code> interface,
+with the project rule that no prompt may carry a Spotify title, artist or album name; <code>./gradlew
+cliJar</code> for the runnable JAR; and Spotify, Last.fm, PostgreSQL and the model key as the runtime
+dependencies.</p>
+<p><strong>How I reviewed it and what I changed.</strong> I checked the claims against the files. The
+explanation was accurate, and the consequence I drew from it shaped the integration: because
+<code>CliApp</code> already owns dispatch, the evaluation entry point had to <em>reuse</em> it rather
+than reimplement command handling. When the assistant began sketching a natural-language routing layer
+in front of the agent, I rejected it and told it to follow the course template as written. That single
+correction is why <code>EvalSession</code> is thin and why an evaluated Input takes exactly the same path
+as a typed command.</p>
+<p class="ph">OPTIONAL: paste a verbatim prompt/response excerpt from this activity.</p>
 
-<h3>2.2 Integrating and deploying the agent</h3>
-<p>The integration added <code>com.musicmind.eval.EvalSessionApp</code> and
-<code>EvalSession</code>, one public method <code>CliApp.runLine</code>, the <code>evalJar</code> Gradle
-task, and the <code>kuma/</code> working directory with MusicMind's own
-<code>requirement.md</code>. I asked for the course template to be followed as written rather than for a
-natural-language routing layer to be invented, and two deliberate decisions came out of that review:</p>
+<h3>2.2 Integrating and deploying</h3>
+<p>The integration added <code>com.musicmind.eval.EvalSessionApp</code> and <code>EvalSession</code>, one
+public method <code>CliApp.runLine</code>, the <code>evalJar</code> Gradle task, and the
+<code>kuma/</code> working directory with MusicMind's own <code>requirement.md</code>. Two decisions came
+out of my review rather than from the assistant's first draft:</p>
 <ul>
-<li><code>telemetry_export_ok</code> reports <code>false</code> instead of assuming an export happened,
-because the model client carries no instrumentation.</li>
-<li>The agent keeps its command-style input contract; free prose is refused rather than guessed at. Both
-the contract and the refusal are declared in <code>kuma/requirement.md</code> and recorded as BR-05 and
-BR-07, so a Case that sends prose is judged against a documented limit.</li>
+<li><code>telemetry_export_ok</code> reports <code>false</code> rather than assuming an export happened,
+because the model client carries no automatic instrumentation. Claiming an export that did not occur
+would have been the easier answer and a false one.</li>
+<li>The agent keeps its command-style input contract, and the refusal of free prose is declared in
+<code>requirement.md</code> and recorded as BR-05 and BR-07, so a Case that sends prose is judged against
+a documented limit instead of an undocumented surprise.</li>
 </ul>
-<p><em>Prompt and response excerpt.</em></p>
-<pre><code><span class="ph">PASTE EXCERPT</span></code></pre>
+<p><strong>Deployment.</strong> Docker was not installed on this machine. Rather than Docker Desktop, the
+assistant proposed Colima — a CLI daemon needing no administrator password — which I installed myself;
+the image then built unchanged from the course <code>Dockerfile</code>. The deployment steps are in
+Section 1.2 and in <code>kuma/README.md</code>.</p>
+<p class="ph">OPTIONAL: paste a verbatim prompt/response excerpt from this activity.</p>
 
-<h3>2.3 Verifying the result — and a defect the review caught</h3>
-<p>The integration was reviewed on pull request
-<a href="https://github.com/sarinakavoli/EECS3311-MusicMind/pull/22">#22</a> before any KUMA credit was
-spent. The review found a real defect and a real risk, and both were fixed on the same pull request:</p>
+<h3>2.3 Verifying the result</h3>
+<p>Verification was treated as a separate activity, with my claims unproven until a command showed them.
+Four checks, in order:</p>
+<ol>
+<li><strong>Protocol by hand.</strong> Two JSON request lines piped into
+<code>java -jar kuma/my-agent.jar --eval-session</code> returned two answer lines with matching ids, the
+agent's real output, and nothing but JSON on stdout.</li>
+<li><strong>Preflight in the image</strong> with MusicMind's own inputs:
+<code>Preflight: execution PASS; 3 Inputs in one Java session</code>. The second Input,
+<code>candidates add</code>, answered “Spotify is not configured yet…” rather than inventing a track —
+BR-13 demonstrated before any credit was spent. Output saved as
+<code>docs/stage3-evidence/preflight.txt</code>.</li>
+<li><strong>Strategy Group against the live catalogue</strong>, which is what caught a problem the report
+would otherwise have carried: the profile declared the guide's example coordinate, and the catalogue
+showed a better-fitting group for a command-line agent. See Section 4.2.</li>
+<li><strong>A deliberate failure</strong>: an Input that fails inside the agent is answered and the next
+Input is still served, which is BR-03 and is pinned by a test.</li>
+</ol>
+
+<h3>2.4 Review that changed the outcome</h3>
+<p>Two moments are worth recording because the assistant's work was wrong or incomplete and review caught
+it before it cost anything.</p>
 <table class="tight">
-<thead><tr><th>Finding</th><th>Why it mattered</th><th>Fix</th></tr></thead>
+<thead><tr><th>What review found</th><th>Why it mattered</th><th>Outcome</th></tr></thead>
 <tbody>
 <tr><td>An unexpected <code>RuntimeException</code> on one Input propagated out of the session, exited
 nonzero and ended the whole Case.</td><td>Contradicted BR-03 and would have wasted a paid Case: every
-later Input of that Case would have gone unanswered.</td><td><code>0ebf666</code> — the failure becomes
-that Input's answer, the cause goes to standard error, and the session stays usable.</td></tr>
-<tr><td>An answer of unbounded length.</td><td>The course runner silently discards any stdout line over
-1 MiB and reports it as a stopped session, so an oversized answer would have failed with a misleading
-diagnostic.</td><td><code>303ccbd</code> — answers are cut at <code>eval.maxAnswerChars</code> and say how
-much is missing.</td></tr>
+later Input would have gone unanswered.</td><td>Fixed in <code>0ebf666</code>; the failure becomes that
+Input's answer and the session stays usable. A test reproduces it.</td></tr>
+<tr><td>Answers were unbounded in length.</td><td>The course runner silently discards any stdout line
+over 1 MiB and reports it as a stopped session — a misleading diagnostic for an oversized
+answer.</td><td>Fixed in <code>303ccbd</code>; answers are cut at a configured limit and say how much is
+missing.</td></tr>
 </tbody>
 </table>
-<p><em>Verification.</em> <span class="ph">The commands you ran and their output: the two-Input hand
-check, the preflight run, and the deliberate failing Input.</span></p>
+<p>A third moment was diagnostic rather than code. The <code>kuma strategies list</code> check failed with
+“The KUMA service could not be reached”, which reads like an outage. The assistant probed the real
+endpoint, got <code>401 Unauthorized</code> — proving the service was reachable — and traced the failure
+to this machine's python.org Python build, which ships without root certificates. Rebuilding the virtual
+environment with Homebrew's Python fixed it. I record it because accepting the error message at face
+value would have cost the evening.</p>
+<p class="ph">OPTIONAL: paste a verbatim prompt/response excerpt from this activity.</p>
+
+<h3>2.5 What I accepted, and what I did not</h3>
+<ul>
+<li><strong>Accepted:</strong> reusing <code>CliApp.runLine</code> so no agent logic is duplicated; honest
+<code>telemetry_export_ok</code>; both review fixes; Colima over Docker Desktop; and
+<code>basic-safety-cli</code> after seeing the catalogue.</li>
+<li><strong>Rejected:</strong> a natural-language routing layer in front of the agent, in favour of the
+course template as written.</li>
+<li><strong>Held to my own judgment:</strong> the ten Case analyses in Section 4.4 are mine. The
+assistant produced the evidence tables — inputs, answers, Judge verdicts — and deliberately left every
+judgment line blank.</li>
+</ul>
 </section>
 
 <section class="page">
