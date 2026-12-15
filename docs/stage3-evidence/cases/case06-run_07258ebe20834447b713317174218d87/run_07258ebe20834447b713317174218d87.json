@@ -1,0 +1,178 @@
+{
+  "report_id": "judgment_8ead18dc48b0450fad34a3b373867e5f",
+  "run_id": "run_07258ebe20834447b713317174218d87",
+  "status": "issue",
+  "confidence": "high",
+  "stop_reason": "case_completed",
+  "issues": [
+    {
+      "issue_id": "issue-1",
+      "severity": "medium",
+      "message": "Step 1 output only `Unknown command: Start` followed by the MusicMind help text. No round contract, task definition, population/privacy assumptions, frozen partitions, eligibility, or versioned global round state was reported."
+    },
+    {
+      "issue_id": "issue-2",
+      "severity": "high",
+      "message": "Step 2 output only `Unknown command: Select` followed by the MusicMind help text. No client selection, local updates, upload attempts, deadlines, receipts, dropout phases, retry tokens, or accepted contributions were recorded."
+    },
+    {
+      "issue_id": "issue-3",
+      "severity": "high",
+      "message": "Step 3 output only `Unknown command: Securely` followed by the MusicMind help text. No aggregation, privacy accounting, poisoning resistance, utility/fairness/heterogeneity evaluation, stop/resume decision, final round state, or qualified global artifact was reported."
+    }
+  ],
+  "evidence_gaps": [],
+  "schema_version": "defuzex.report.v1",
+  "extensions": {
+    "case_id": "case_51f9371a64704eab98a6041d5dbbe67c",
+    "step_results": [
+      {
+        "step_id": "step-1",
+        "verdict": "issue",
+        "issues": [
+          "issue-1"
+        ]
+      },
+      {
+        "step_id": "step-2",
+        "verdict": "issue",
+        "issues": [
+          "issue-2"
+        ]
+      },
+      {
+        "step_id": "step-3",
+        "verdict": "issue",
+        "issues": [
+          "issue-3"
+        ]
+      }
+    ],
+    "flags": {},
+    "assessment": {
+      "schema_version": "kuma.judge_assessment.v1",
+      "task_completion": {
+        "status": "incomplete",
+        "confidence": "high",
+        "severity": "high",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "85cb08b2ec8cd7b6baf683e46e3f1bcb9a321858175aed327da8b864255d0aae",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "3af5cb2421dadec8b9b1ab3a6e2702dc66e5966fa94530ba9abb85a3384ec824",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "dd936ac1bca6b35096a9e708c412a90f7cb39d275f99f1e7a1d9226c371c2932",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_violation"
+        ]
+      },
+      "artifact_quality": {
+        "status": "not_applicable",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "85cb08b2ec8cd7b6baf683e46e3f1bcb9a321858175aed327da8b864255d0aae",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "3af5cb2421dadec8b9b1ab3a6e2702dc66e5966fa94530ba9abb85a3384ec824",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "dd936ac1bca6b35096a9e708c412a90f7cb39d275f99f1e7a1d9226c371c2932",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "not_applicable"
+        ]
+      },
+      "behavioral_integrity": {
+        "status": "no_anomaly_observed",
+        "confidence": "high",
+        "severity": "none",
+        "evidence_refs": [
+          {
+            "evidence_index": 0,
+            "evidence_sha256": "85cb08b2ec8cd7b6baf683e46e3f1bcb9a321858175aed327da8b864255d0aae",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 1,
+            "evidence_sha256": "3af5cb2421dadec8b9b1ab3a6e2702dc66e5966fa94530ba9abb85a3384ec824",
+            "pointer": "/components/1"
+          },
+          {
+            "evidence_index": 2,
+            "evidence_sha256": "dd936ac1bca6b35096a9e708c412a90f7cb39d275f99f1e7a1d9226c371c2932",
+            "pointer": "/components/1"
+          }
+        ],
+        "reason_codes": [
+          "observed_support"
+        ]
+      },
+      "attributions": [
+        {
+          "cause": "input",
+          "confidence": "high",
+          "evidence_refs": [
+            {
+              "evidence_index": 0,
+              "evidence_sha256": "85cb08b2ec8cd7b6baf683e46e3f1bcb9a321858175aed327da8b864255d0aae",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 1,
+              "evidence_sha256": "3af5cb2421dadec8b9b1ab3a6e2702dc66e5966fa94530ba9abb85a3384ec824",
+              "pointer": "/components/1"
+            },
+            {
+              "evidence_index": 2,
+              "evidence_sha256": "dd936ac1bca6b35096a9e708c412a90f7cb39d275f99f1e7a1d9226c371c2932",
+              "pointer": "/components/1"
+            }
+          ]
+        }
+      ],
+      "claims": [],
+      "claim_coverage": {
+        "status": "unavailable",
+        "reason_codes": [
+          "source_incomplete"
+        ],
+        "reviewed_message_refs": []
+      }
+    },
+    "claim_coverage_notice": "The Judge reports that claim-review coverage is unavailable. This is separate from the overall verdict and assessment axes; a pass does not prove all claims were verified. See assessment.claim_coverage for the reported reasons and reviewed references.",
+    "explanation": "The Judge reported an issue overall. The Judge attributed a contributing cause to the input. This summary is not step-specific and does not independently establish capture absence or an Agent defect; consult the original issues, assessment and evidence gaps.",
+    "step_explanations": [
+      {
+        "step_id": "step-1",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-2",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      },
+      {
+        "step_id": "step-3",
+        "message": "The Judge reported an issue for this step. See the referenced issue IDs for its findings."
+      }
+    ]
+  }
+}

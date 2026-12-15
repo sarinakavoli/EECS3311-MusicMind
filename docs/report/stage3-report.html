@@ -360,8 +360,14 @@ Section 5 is the change that followed from this.</div>
 
 <h3>4.4 Case analyses 01–10</h3>
 <p class="small">Each analysis below states the run id, the behavioural requirement, the scenario and the
-Judge's findings, followed by my own assessment. The facts are taken from
-<code>kuma/results/</code>; the assessments are mine.</p>
+Judge's findings, followed by my own assessment. The facts are taken from the run output; the assessments
+are mine. <strong>The evidence is committed</strong> under
+<code>docs/stage3-evidence/cases/caseNN-run_&lt;id&gt;/</code>, one directory per Case holding the
+generated Case, the Judge report and the agent's step submissions, with the two retests under
+<code>retestN-run_&lt;id&gt;/</code>. Those files are unedited copies of what the runner produced, so the
+Judge outcomes are the originals; they were scanned for credentials before committing and none was
+found. The working directory <code>kuma/results/</code> itself stays git-ignored because it also holds
+the SDK's internal state. Nothing has been omitted from the committed evidence.</p>
 
 <div class="keep">
 <h4>Analysis 01 — MusicMind deterministic selection and constraint reporting</h4>
