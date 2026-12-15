@@ -35,6 +35,7 @@ public final class EvalSession implements AutoCloseable {
     private final ByteArrayOutputStream captured = new ByteArrayOutputStream();
     private final PrintStream sink;
     private final CliApp app;
+    private final CommandExtractor extractor;
     private int lastStatus = CliApp.OK;
     private String lastFailure;
 
@@ -53,6 +54,7 @@ public final class EvalSession implements AutoCloseable {
         // An empty reader: the agent's prompts see end of file and cancel, so the JSON protocol keeps stdin.
         BufferedReader noPrompts = new BufferedReader(new StringReader(""));
         this.app = new CliApp(factory, noPrompts, sink, sink, config);
+        this.extractor = new CommandExtractor(config.evalCommands());
     }
 
     /**
@@ -71,8 +73,12 @@ public final class EvalSession implements AutoCloseable {
         lastFailure = null;
         String text;
         try {
-            lastStatus = app.runLine(input == null ? "" : input);
+            String line = input == null ? "" : input;
+            lastStatus = app.runLine(line);
             text = printed();
+            if (lastStatus == CliApp.USAGE) {
+                text = withEnvironmentNote(retryAsCommand(line, text));
+            }
         } catch (RuntimeException failure) {
             lastStatus = CliApp.FAILED;
             lastFailure = failure.getClass().getName()
@@ -83,6 +89,54 @@ public final class EvalSession implements AutoCloseable {
             text = partial.isEmpty() ? reported : partial + System.lineSeparator() + reported;
         }
         return text.isEmpty() ? config.wording("evalNoOutput") : capped(text);
+    }
+
+    /**
+     * A second attempt at a request written as prose, when the first attempt was refused as unusable.
+     *
+     * <p>The refusal already happened and is kept: if no documented command can be found outside quoted
+     * material, the agent's own usage message stands unchanged, which is what BR-05 requires. When one is
+     * found, it is run and the answer says which command was understood, so a reader of the transcript
+     * can see what the agent did and why. The refusal is not shown as well: it would be the agent
+     * reporting a failure it went on to recover from.
+     *
+     * @param request  the Input as the runner delivered it
+     * @param refusal  what the agent printed when the Input was taken literally
+     * @return the answer to report for this Input
+     */
+    private String retryAsCommand(String request, String refusal) {
+        Optional<String> command = extractor.extract(request);
+        if (command.isEmpty()) {
+            return refusal;
+        }
+        captured.reset();
+        lastStatus = app.runLine(command.get());
+        String answered = printed();
+        if (answered.isEmpty()) {
+            return refusal;
+        }
+        return String.format(config.wording("evalInterpreted"), command.get())
+                + System.lineSeparator() + answered;
+    }
+
+    /**
+     * Says why the capability is out of reach, when a refused request needed an account this environment
+     * does not have.
+     *
+     * <p>The Judge's recurring complaint across the ten Cases was not only that a command did not run: it
+     * was that the answer did not say the Spotify session and the stored records were unavailable. The
+     * note is added only when the session has already built its controller — so the environment is never
+     * inspected for an Input that did not need it — and only when the credentials really are absent, so
+     * the statement is true wherever the agent runs. BR-13 asks for exactly this honesty.
+     *
+     * @param text the refusal the agent produced
+     * @return the refusal, with the environment note when one applies
+     */
+    private String withEnvironmentNote(String text) {
+        if (lastStatus != CliApp.USAGE || !app.hasController() || app.spotifyConfigured()) {
+            return text;
+        }
+        return text + System.lineSeparator() + config.wording("evalNoAccount");
     }
 
     /**

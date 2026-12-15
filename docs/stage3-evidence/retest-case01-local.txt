@@ -1,0 +1,61 @@
+Local replay of Case 01's three Inputs through the rebuilt entry point
+(no KUMA credits; same inputs as run_cd75c3782e6e48aeb635a77c7bb63b40)
+
+=== step-1 ===
+Interpreted the request as the command: help
+MusicMind CLI. Commands:
+  login
+      Connect Spotify (opens your browser the first time).
+  help
+      Show this list.
+  exit
+      Leave an interactive session.
+  profile [--refresh] [--range short|medium|long]
+      F1 Show your taste profile; --refresh rebuilds it, --range picks the time range (week, short, medium or long).
+  trends
+      F2 Show how your taste changed across time ranges.
+  search "<query>"
+      F3 Search for music in plain words.
+  candidates list | candidates add <trackId> | candidates remove <trackId> | candidates clear
+      F3 Set tracks aside from search; the next create puts them in the playlist first.
+  discover [--novelty 0.3]
+      F4 Get new music recommendations; --novelty is 0 (all familiar) to 1 (all new).
+  create "<goal>" [--minutes 90] [--no-explicit] [--familiar 0.7] [--name "..."] [--no-candidates]
+      F5 Create a Spotify playlist from a goal; F11 asks what to relax if the request cannot be met.
+  playlists
+      F6 List the playlists you own or collaborate on, with their ids.
+  show <playlistId>
+      F6 Show a playlist and its tracks.
+  modify <playlistId> "<instruction>"
+      F6 Change a playlist from a sentence.
+  undo <playlistId>
+      F6 Undo the last change to a playlist.
+  validate <playlistId>
+      F7 Check a playlist against its constraints.
+  prefs list | prefs get <key> | prefs set <key> <value>
+      F8 List, read or set your preferences.
+  feedback <trackId> accept|reject
+      F9 Accept or reject a track so later picks learn from it.
+  explain <playlistId>
+      F10 Explain why a playlist's tracks were chosen.
+  history [<sessionId>|<playlistId>]
+      F12 Show past requests and saved playlist versions; with an id, one session's plan and result.
+  restore <snapshotId>   (ids are listed by history)
+      F12 Put a playlist back to a saved version.
+  delete <playlistId>   (asks you to type the playlist name first)
+      Remove one of your own playlists from your Spotify library; a saved version is kept so restore can bring it back.
+
+Options (given before the command):
+  --input <file|->
+      Run the commands in a task file, one per line (blank lines and lines starting with # are skipped); - reads them from standard input.
+  --llm <openai|none>
+      openai (the default) uses OpenAI when a key is configured; none runs without any LLM. -LLMAPI is an alias for --llm.
+
+Run one as: musicmind <command> [options]. With no command an interactive session starts; type exit to leave it.
+
+=== step-2 ===
+Unknown option for create: playlist
+Usage: create "<goal>" [--minutes 90] [--no-explicit] [--familiar 0.7] [--name "..."] [--no-candidates]
+
+=== step-3 ===
+Usage: explain <playlistId>
