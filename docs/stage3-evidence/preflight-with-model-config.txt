@@ -1,0 +1,38 @@
+MusicMind preflight run with the model configuration present (OPENAI_API_KEY passed to the container
+with -e OPENAI_API_KEY, as the guide directs). No KUMA credits were used.
+
+Command:
+  export PREFLIGHT_INPUTS='["help","candidates add 4iV5W9uYEdYUVa79Axb7Rh","candidates list"]'
+  docker run --rm -e PREFLIGHT_INPUTS -e OPENAI_API_KEY \
+    --mount "type=bind,source=$PWD/results,target=/results" \
+    java-agent-eval:course python preflight.py
+
+Output:
+
+Capture note: no automatic OTel instrumentation for this model client; telemetry_export_ok is reported as false.
+Capture note: Java did not confirm Trace export; submitting the actual output.
+Trace spans/models/tools: 0 0 0
+Trace reasons: []
+Capture note: no Trace spans were retained; evaluation can continue.
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Capture note: Java did not confirm Trace export; submitting the actual output.
+Trace spans/models/tools: 0 0 0
+Trace reasons: []
+Capture note: no Trace spans were retained; evaluation can continue.
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Capture note: Java did not confirm Trace export; submitting the actual output.
+Trace spans/models/tools: 0 0 0
+Trace reasons: []
+Capture note: no Trace spans were retained; evaluation can continue.
+Capture note: model request/response observations are missing.
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Preflight: execution PASS; 3 Inputs in one Java session
+
+Identical to the run without the key: the same PASS, the same three Inputs in one session, and the same
+zero spans. No model call occurred, because every flow that would reach the language model first needs a
+Spotify session, and browser consent cannot complete inside the container.

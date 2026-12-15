@@ -134,6 +134,32 @@ unset KUMA_API_KEY</code></pre>
 <p>The same instructions, with the key and evidence hygiene rules, are committed as
 <code>kuma/README.md</code>.</p>
 
+<h3>1.3 The bundled example, as an environment check and a control</h3>
+<p>The course template's calculator example was built and run in its own image
+(<code>mvn -f java-example/pom.xml package</code>, then <code>docker build -t java-agent-eval:example</code>
+and <code>preflight.py</code> with <code>PREFLIGHT_MOCK_MODEL=1</code>, which the guide reserves for this
+example). It reported <code>Preflight: execution PASS; 2 Inputs in one Java session</code>. Output:
+<code>docs/stage3-evidence/preflight-bundled-example.txt</code>.</p>
+<h4>Preflight with the model configuration present</h4>
+<p>The guide directs that preflight be run with the agent's actual model configuration. MusicMind's
+preflight was therefore run a second time with <code>-e OPENAI_API_KEY</code> passed to the container,
+the only credential the agent needs beyond Spotify. The result is identical to the run without it:
+<code>Preflight: execution PASS; 3 Inputs in one Java session</code> and
+<code>Trace spans/models/tools: 0 0 0</code>. Output:
+<code>docs/stage3-evidence/preflight-with-model-config.txt</code>.</p>
+<p>No model call occurred, and the reason is structural rather than accidental: every flow that reaches
+the language model — explanation, goal-fit review — first needs a Spotify session, and PKCE browser
+consent cannot complete inside the container. Supplying the model key therefore changes nothing that can
+be observed, which is itself worth recording: the absence of model spans in the official Cases is not a
+missing credential.</p>
+
+<p>It is worth more than an environment check. The example reports
+<code>Trace spans/models/tools: 2 1 0</code> — two spans, one of them a model span — because it calls the
+model through the instrumented OpenAI Java SDK. MusicMind's run of the same preflight reports
+<code>0 0 0</code>. The difference is not a broken setup, a wrong image or a missing flag: it is the
+hand-written <code>java.net.http</code> client in <code>OpenAiProvider</code>, which no automatic
+OpenTelemetry instrumentation covers. The example is the control that proves it.</p>
+
 <div class="note"><strong>Telemetry.</strong> <code>telemetry_export_ok</code> is reported as
 <code>false</code> by this agent, truthfully. MusicMind's <code>OpenAiProvider</code> calls the provider
 over a hand-written <code>java.net.http</code> client, which no automatic OpenTelemetry instrumentation
